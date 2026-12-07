@@ -1,0 +1,23 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# 文档、打包文件与隐藏文件不对外提供（与部署环境的 nginx 规则保持一致）
+<FilesMatch "\.(md|markdown|zip|log|ini|lock)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "^\.(ht|git|env|private)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

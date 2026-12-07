@@ -1,0 +1,128 @@
+/* ============================================================
+   设计令牌层：Fabric Kit
+   取值直接对齐 fabrickit.org 的 theme（--fabric-*），
+   再映射到项目既有的语义变量名，组件层只引用语义变量。
+   默认暗色；<html data-theme="light"> 可切到亮色。
+   ============================================================ */
+
+:root {
+  /* ---------- 间距 ---------- */
+  --sp-1: 8px;   --sp-2: 16px;  --sp-3: 24px;  --sp-4: 32px;
+  --sp-5: 48px;  --sp-6: 64px;  --sp-7: 96px;  --sp-8: 128px;
+
+  color-scheme: dark;
+
+  /* ---------- Fabric Kit 原始令牌 ---------- */
+  --fabric-page:      #111111;
+  --fabric-surface:   #191919;
+  --fabric-panel:     #202020;
+  --fabric-raised:    #2a2a2a;
+  --fabric-raised-hi: #343434;
+  --fabric-text:      #e0e0e0;
+  --fabric-text-mid:  rgb(224 224 224 / 0.6);
+  --fabric-text-dim:  rgb(224 224 224 / 0.38);
+  --fabric-line:      #4a4a4a;
+  --fabric-line-hi:   #5a5a5a;
+  --fabric-hairline:  rgb(255 255 255 / 0.06);
+  --fabric-danger:    #ff7a7a;
+  --fabric-success:   #74d39b;
+  --fabric-ring:      0 0 0 1.5px rgb(255 255 255 / 0.45);
+  --fabric-radius:    15px;
+  --fabric-radius-sm: 8px;
+  --fabric-cell:      10px;
+  --fabric-ease-out:  cubic-bezier(0.23, 1, 0.32, 1);
+  --fabric-shadow:    0 24px 64px rgb(0 0 0 / 0.55);
+
+  /* ---------- 表面与文字 ---------- */
+  --bg:        var(--fabric-page);
+  --surface:   var(--fabric-surface);
+  --surface-2: var(--fabric-panel);
+  --panel:     var(--fabric-panel);
+  --raised:    var(--fabric-raised);
+  --raised-hi: var(--fabric-raised-hi);
+  --field:     var(--fabric-surface);
+  --text:      var(--fabric-text);
+  --muted:     var(--fabric-text-mid);
+  --dim:       var(--fabric-text-dim);
+  --line:      var(--fabric-line);
+  --line-hi:   var(--fabric-line-hi);
+  --hairline:  var(--fabric-hairline);
+
+  --topbar-bg:     rgb(17 17 17 / 0.72);
+  --topbar-text:   var(--fabric-text);
+
+  /* ---------- 语义色 ---------- */
+  --accent:       #e0e0e0;          /* 主按钮：亮色填充 */
+  --accent-hover: #ffffff;
+  --accent-ink:   #111111;
+  --success:      var(--fabric-success);
+  --warn:         #e0b968;
+  --warn-ink:     #241c0d;
+  --danger:       var(--fabric-danger);
+  --danger-ink:   #2b0f0f;
+  --info:         #9fc7e8;
+
+  /* ---------- 字体 ---------- */
+  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+                  'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-body:    var(--font-display);
+  --font-mono:    ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+                  'Liberation Mono', monospace;
+  --fs-display: 54px;
+  --fs-h1:      38px;
+  --fs-h2:      20px;
+  --fs-lg:      16px;
+  --fs-body:    14px;
+  --fs-label:   12px;
+  --leading-display: 1.04;
+  --leading-heading: 1.25;
+  --leading-body:    1.6;
+  --tracking-display: -0.03em;
+  --tracking-label:   0.04em;
+  --weight-body:    400;
+
+  /* ---------- 几何：圆角 + 细描边，无硬阴影 ---------- */
+  --radius-panel: var(--fabric-radius);
+  --radius-btn:   var(--fabric-cell);
+  --radius-input: var(--fabric-cell);
+  --radius-shape: 999px;
+  --radius-sm:    var(--fabric-radius-sm);
+  --shadow-sheet: var(--fabric-shadow);
+  --topbar-stripe: 1px solid var(--hairline);
+
+  /* ---------- 布局 ---------- */
+  --page-max:    1160px;
+  --card-pad:    24px;
+
+  --dur-fast: 160ms;
+  --ease: var(--fabric-ease-out);
+}
+
+/* Fabric Kit 亮色（可选）：<html data-theme="light"> */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --fabric-page:      #ffffff;
+  --fabric-surface:   #ffffff;
+  --fabric-panel:     #fbfbfb;
+  --fabric-raised:    #f0f0f0;
+  --fabric-raised-hi: #e8e8e8;
+  --fabric-text:      #1e1e1e;
+  --fabric-text-mid:  rgb(30 30 30 / 0.55);
+  --fabric-text-dim:  rgb(30 30 30 / 0.4);
+  --fabric-line:      #dcdcdc;
+  --fabric-line-hi:   #a3a3a3;
+  --fabric-hairline:  #ededed;
+  --fabric-danger:    #e7000b;
+  --fabric-success:   #16a34a;
+  --fabric-ring:      0 0 0 1.5px rgb(163 163 163 / 0.8);
+  --fabric-shadow:    0 24px 64px rgb(0 0 0 / 0.18);
+
+  --accent:       #1e1e1e;
+  --accent-hover: #2e2e2e;
+  --accent-ink:   #ffffff;
+  --topbar-bg:    rgb(255 255 255 / 0.8);
+  --warn:         #b8801f;
+  --warn-ink:     #ffffff;
+  --info:         #1f6fb2;
+}

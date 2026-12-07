@@ -1,0 +1,23 @@
+# 运行时凭据（数据库密码 + HMAC pepper，绝不入库）
+.private/runtime.php
+
+# 上传文件与运行时数据
+data/uploads/*
+!data/uploads/.htaccess
+!data/uploads/index.php
+
+# 助手工作目录（含内部记录）
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.zip
+*.bak
+*.tmp
+
+# 编辑器配置
+.idea/
+.vscode/
