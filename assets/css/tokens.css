@@ -87,7 +87,6 @@
   --radius-input: var(--fabric-cell);
   --radius-shape: 999px;
   --radius-sm:    var(--fabric-radius-sm);
-  --shadow-sheet: var(--fabric-shadow);
   --topbar-stripe: 1px solid var(--hairline);
 
   /* ---------- 布局 ---------- */

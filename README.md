@@ -43,11 +43,19 @@ card-portal/
 │   ├── .htaccess          拒绝 Web 访问
 │   └── runtime.php        数据库凭据 + HMAC pepper（勿入版本库）
 ├── assets/
-│   ├── css/               tokens / base / app / admin（Fabric Kit 设计语言）
-│   └── js/                app.js（前台）/ admin.js（后台）
+│   ├── css/               tokens / base / app / admin（页面样式）
+│   ├── js/                app.js（前台）/ admin.js（后台）
+│   └── dist/              Fabric Kit 组件构建产物（app.js / app.css，已入库）
+├── ui/                    Fabric Kit 组件工程（React + TS + Tailwind，仅构建时使用）
+│   ├── src/components/fabricui/   shadcn 安装的组件源码
+│   ├── src/lib/fabricui/          组件自带引擎（无框架 JS）
+│   └── src/fabric-sheet.tsx       后台详情面板（React 岛）
 └── data/
     └── uploads/           下发文件存放目录（需 Web 用户可写）
 ```
+
+> `ui/` 只是构建期工程，`ui/node_modules` 与 `ui/dist` 不入库；线上只需要 `assets/dist`。
+> 部署环境的 nginx / Apache 已屏蔽 `/ui/`，源码不会被访问到。
 
 ---
 
@@ -206,8 +214,31 @@ A：不提供切换 UI。令牌层默认是 Fabric Kit 暗色，如需亮色可�
 
 ## 9. 技术说明
 
-- 前端：原生 HTML / CSS / JavaScript，无框架、无构建步骤；视觉统一为 Fabric Kit 设计语言，字体走系统字体栈，不加载外部字体。
+- 前端：页面仍是原生 HTML / CSS / JavaScript；**后台详情面板使用 Fabric Kit 官方 React 组件**，通过 `ui/` 工程构建后以「React 岛」挂载到 PHP 页面。
 - 后端：PHP 7.3+，PDO + MySQL，无 Composer 依赖。
 - 卡密检索：规范化明文 → HMAC-SHA256（pepper 来自受保护配置）→ 唯一索引命中 → `password_verify` 双校验。
 - 轮询间隔：`config.php` 常量 → PHP `<meta>` → `app.js` / `admin.js`，配置单点生效。
 - 文件生命周期：下发落盘 → 工单完成 → 卡密激活并过期 → 14 天后清理。
+
+### 9.1 Fabric Kit 组件工程（ui/）
+
+组件不是手写模拟，而是用官方 shadcn registry 安装的真实源码：
+
+```bash
+cd ui
+npm install                      # 首次
+npm run build                    # 产出 ../assets/dist/app.js + app.css
+```
+
+- 已安装：`theme`、`sheet`、`button`、`input`、`textarea`、`badge`（含各自依赖的 `cloth-drop` / `dither` / `mount` 等引擎）。
+- 新增组件：`npx shadcn@latest add https://fabrickit.org/r/<组件名>.json`，然后在 `src/` 里引用并重新构建。
+- 构建产物已入库，**线上部署不需要 Node**；只有改 `ui/` 下的组件或面板代码时才需要重新 `npm run build`。
+- 页面通过 `#fabric-ui-root` 挂载，`admin.js` 只负责投递数据：
+
+```js
+window.dispatchEvent(new CustomEvent('fk:open-ticket', { detail: { ticket, trigger } }))
+// 下发成功后组件回抛
+window.addEventListener('fk:delivered', () => loadOverview())
+```
+
+- Tailwind 只引入 `theme` + `utilities`，**跳过 preflight**，避免重置 PHP 页面既有样式。

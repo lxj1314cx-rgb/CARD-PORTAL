@@ -21,3 +21,7 @@ desktop.ini
 # 编辑器配置
 .idea/
 .vscode/
+
+# React 组件工程（源码入库，依赖与临时产物不入库）
+ui/node_modules/
+ui/dist/

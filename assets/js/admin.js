@@ -243,18 +243,13 @@
         if (state.tickets[i].id === tid) { ticket = state.tickets[i]; break; }
       }
       if (ticket) {
-        openDetail(ticket, detailBtn);
+        // 详情面板由 Fabric Kit 的 Sheet 渲染（assets/dist/app.js），这里只投递数据。
+        window.dispatchEvent(new CustomEvent('fk:open-ticket', {
+          detail: { ticket: ticket, trigger: detailBtn }
+        }));
       } else {
         toast('工单数据未找到，请刷新后重试');
       }
-      return;
-    }
-    if (e.target.closest && e.target.closest('#detailClose, .detail-sheet [data-close]')) {
-      closeDetail();
-      return;
-    }
-    if (e.target && e.target.id === 'detailBackdrop') {
-      closeDetail();
       return;
     }
     var filterBtn = e.target.closest && e.target.closest('.card-filter');
@@ -291,29 +286,6 @@
   document.addEventListener('submit', function (e) {
     var form = e.target;
 
-    // 下发表单：仅详情面板内一个，提交后关闭面板（工单会移到「处理成功」区）。
-    if (form.id === 'detailDeliverForm') {
-      e.preventDefault();
-      var btn = form.querySelector('button[type="submit"]');
-      var err = form.querySelector('.form-error');
-      err.hidden = true;
-      btn.disabled = true;
-      btn.textContent = '下发中…';
-      api('deliver', {}, form).then(function () {
-        toast('下发成功，任务已完成，该卡密提交功能已锁定');
-        closeDetail();
-        btn.disabled = false;
-        btn.innerHTML = '确认下发 <span>↗</span>';
-        loadOverview();
-      }).catch(function (ex) {
-        err.textContent = ex.message;
-        err.hidden = false;
-        btn.disabled = false;
-        btn.innerHTML = '确认下发 <span>↗</span>';
-      });
-      return;
-    }
-
     if (form.id === 'cardForm') {
       e.preventDefault();
       var cardBtn = $('#cardBtn');
@@ -342,102 +314,10 @@
     }
   });
 
-  /* ---------- 工单详情侧滑面板 ---------- */
-  var sheet = $('#detailSheet');
-  var backdrop = $('#detailBackdrop');
-  var detailTrigger = null;
-
-  function fillDetail(t) {
-    $('#detailId').textContent = t.id || '—';
-    $('#detailCard').textContent = t.card_mask || '—';
-    $('#detailName').textContent = t.site_name || '—';
-    $('#detailTime').textContent = t.created_text || '—';
-    var urlBox = $('#detailUrl');
-    var link = safeUrl(t.site_url);
-    if (link) {
-      urlBox.innerHTML = '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">' + esc(t.site_url) + ' ↗</a>';
-    } else {
-      urlBox.textContent = t.site_url || '—';
-    }
-
-    // 回填下发表单：已下发过则带出原链接与备注，可修改并追加文件。
-    var delivery = t.delivery || {};
-    var form = $('#detailDeliverForm');
-    if (form) {
-      form.querySelector('[name="ticket_id"]').value = t.id || '';
-      form.querySelector('[name="delivery_url"]').value = safeUrl(delivery.url || '') || '';
-      form.querySelector('[name="note"]').value = delivery.note || '';
-      var fileInput = form.querySelector('[name="files[]"]');
-      if (fileInput) fileInput.value = '';
-      var err = form.querySelector('.form-error');
-      if (err) err.hidden = true;
-
-      // 已下发结果摘要
-      var box = $('#detailDelivery');
-      if (box) {
-        var parts = [];
-        if (linkForDisplay(delivery.url)) {
-          parts.push('<span>下发链接 · <a href="' + esc(linkForDisplay(delivery.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(delivery.url) + ' ↗</a></span>');
-        }
-        var dFiles = Array.isArray(delivery.files) ? delivery.files : [];
-        if (dFiles.length) {
-          parts.push('<span>下发文件 · ' + dFiles.length + ' 个：' + esc(dFiles.map(function (f) { return f.name; }).join('、')) + '</span>');
-        }
-        if (delivery.note) {
-          parts.push('<span>备注 · ' + esc(delivery.note) + '</span>');
-        }
-        if (delivery.delivered_text) {
-          parts.push('<span>下发时间 · ' + esc(delivery.delivered_text) + '</span>');
-        }
-        box.innerHTML = parts.length
-          ? '<div class="ds-row"><span class="ds-label">下发结果</span><span class="ds-val ds-delivery">' + parts.join('') + '</span></div>'
-          : '';
-      }
-    }
-  }
-
-  function linkForDisplay(value) {
-    return safeUrl(value || '');
-  }
-
-  function openDetail(t, trigger) {
-    if (!sheet || !backdrop) return;
-    fillDetail(t);
-    detailTrigger = trigger || null;
-    sheet.setAttribute('aria-hidden', 'false');
-    sheet.setAttribute('data-open', '');
-    backdrop.setAttribute('data-state', 'open');
-    backdrop.setAttribute('aria-hidden', 'false');
-    sheet.focus({ preventScroll: true });
-  }
-
-  function closeDetail() {
-    if (!sheet || !backdrop || !sheet.hasAttribute('data-open')) return;
-    sheet.removeAttribute('data-open');
-    sheet.setAttribute('aria-hidden', 'true');
-    backdrop.setAttribute('data-state', 'closed');
-    backdrop.setAttribute('aria-hidden', 'true');
-    // 轮询可能已重渲染列表，触发按钮若已脱离文档则不再尝试聚焦。
-    if (detailTrigger && detailTrigger.focus && detailTrigger.isConnected) {
-      detailTrigger.focus({ preventScroll: true });
-    }
-    detailTrigger = null;
-  }
-
-  // Escape 关闭；Tab 焦点锁在面板内。
-  document.addEventListener('keydown', function (e) {
-    if (!sheet || !sheet.hasAttribute('data-open')) return;
-    if (e.key === 'Escape') { e.preventDefault(); closeDetail(); return; }
-    if (e.key !== 'Tab') return;
-    var focusable = $$('button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])', sheet)
-      .filter(function (el) { return el.offsetParent !== null; });
-    if (!focusable.length) return;
-    var first = focusable[0], last = focusable[focusable.length - 1];
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
-      e.preventDefault(); last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault(); first.focus();
-    }
+  /* ---------- 下发结果回调（面板由 Fabric Kit Sheet 渲染） ---------- */
+  window.addEventListener('fk:delivered', function () {
+    toast('下发成功，任务已完成，该卡密提交功能已锁定');
+    loadOverview();
   });
 
   if ($('#pendingList')) {

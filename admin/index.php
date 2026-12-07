@@ -29,7 +29,8 @@ if (!$installed) {
     <link rel="stylesheet" href="../assets/css/tokens.css?v=20261207d">
     <link rel="stylesheet" href="../assets/css/base.css?v=20261207d">
     <link rel="stylesheet" href="../assets/css/app.css?v=20261207d">
-    <link rel="stylesheet" href="../assets/css/admin.css?v=20261207d">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=20261207e">
+    <link rel="stylesheet" href="../assets/dist/app.css?v=20261207e">
 </head>
 <body class="portal-body">
 <?php if (defined('ADMIN_VIDEO_BG') && ADMIN_VIDEO_BG !== ''): ?>
@@ -162,45 +163,10 @@ if (!$installed) {
     </main>
 <?php endif; ?>
 
-<!-- 工单详情侧滑面板（参考 Fabric Kit Sheet 的交互与视觉语言） -->
-<div class="sheet-backdrop" id="detailBackdrop" data-state="closed" aria-hidden="true"></div>
-<aside class="detail-sheet" id="detailSheet" role="dialog" aria-modal="true"
-       aria-labelledby="detailTitle" aria-hidden="true" tabindex="-1">
-    <div class="ds-head">
-        <span class="idx">TICKET / 详情</span>
-        <button type="button" class="ds-close" id="detailClose" aria-label="关闭详情">✕</button>
-    </div>
-    <h2 class="ds-title" id="detailTitle">任务详情</h2>
-    <div class="ds-body">
-        <div class="ds-row"><span class="ds-label">工单编号</span><span class="ds-val ds-mono" id="detailId"></span></div>
-        <div class="ds-row"><span class="ds-label">归属卡密</span><span class="ds-val" id="detailCard"></span></div>
-        <div class="ds-row"><span class="ds-label">网站名称</span><span class="ds-val" id="detailName"></span></div>
-        <div class="ds-row"><span class="ds-label">提交链接</span><span class="ds-val" id="detailUrl"></span></div>
-        <div class="ds-row"><span class="ds-label">提交时间</span><span class="ds-val ds-mono" id="detailTime"></span></div>
-        <div id="detailDelivery"></div>
-        <form class="ds-deliver" id="detailDeliverForm" enctype="multipart/form-data">
-            <input type="hidden" name="ticket_id" value="">
-            <div class="ds-field">
-                <label>下发链接</label>
-                <input type="url" name="delivery_url" maxlength="2000" placeholder="https://...">
-            </div>
-            <div class="ds-field">
-                <label>管理员备注</label>
-                <textarea name="note" rows="3" maxlength="500" placeholder="给用户的说明"></textarea>
-            </div>
-            <div class="ds-field">
-                <label>下发文件（可多选，单个上限 50MB）</label>
-                <input type="file" name="files[]" multiple>
-            </div>
-            <p class="form-error" role="alert" hidden></p>
-            <button type="submit" class="primary-btn">确认下发 <span>↗</span></button>
-        </form>
-    </div>
-    <div class="ds-foot">
-        <button type="button" class="ghost-btn" data-close>关闭</button>
-    </div>
-</aside>
+<!-- Fabric Kit 组件挂载点（React 岛，构建产物见 assets/dist） -->
+<div id="fabric-ui-root"></div>
 
-<script src="../assets/js/admin.js?v=20261207d" defer></script>
+<script src="../assets/js/admin.js?v=20261207e" defer></script>
+<script type="module" src="../assets/dist/app.js?v=20261207e"></script>
 </body>
 </html>

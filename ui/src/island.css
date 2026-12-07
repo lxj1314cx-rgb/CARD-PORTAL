@@ -1,0 +1,103 @@
+/* 挂载容器：固定铺满视口，自身不拦截点击，交给 Sheet / 遮罩处理。 */
+#fabric-ui-root {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+/* Sheet 宽度按后台面板调宽一些，容纳链接与文件列表。 */
+.fui-sheet.sheet {
+  width: min(420px, calc(100vw - 24px));
+}
+
+/* 详情区的只读信息块 */
+.detail-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--fabric-hairline);
+}
+.detail-facts > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+.detail-facts span {
+  font-size: 11px;
+  color: var(--fabric-text-dim);
+}
+.detail-facts b {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fabric-text);
+  overflow-wrap: anywhere;
+}
+.detail-facts a {
+  font-size: 13px;
+  color: var(--fabric-text);
+  text-decoration: underline;
+  text-decoration-color: var(--fabric-line);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+/* 已下发结果摘要 */
+.detail-delivered {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: var(--fabric-raised);
+  border-radius: var(--fabric-cell-radius, 10px);
+  font-size: 12px;
+  color: var(--fabric-text-mid);
+  overflow-wrap: anywhere;
+}
+.detail-delivered__head {
+  font-size: 11px;
+  color: var(--fabric-text-dim);
+}
+.detail-delivered a {
+  color: var(--fabric-text);
+  text-decoration: underline;
+  text-decoration-color: var(--fabric-line);
+  text-underline-offset: 3px;
+}
+
+/* 文件选择框：沿用 Fabric Kit 输入框的观感 */
+.detail-file {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--fabric-raised);
+  color: var(--fabric-text-mid);
+  border: 0;
+  border-radius: var(--fabric-cell-radius, 10px);
+  box-shadow: inset 0 0 0 1px var(--fabric-hairline);
+  font-size: 12px;
+}
+.detail-file::file-selector-button {
+  margin-right: 10px;
+  padding: 4px 10px;
+  background: var(--fabric-raised-hi);
+  color: var(--fabric-text);
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.detail-error {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  background: rgb(var(--fabric-danger-rgb) / 0.12);
+  color: var(--fabric-danger);
+  border-radius: 8px;
+  font-size: 12px;
+}

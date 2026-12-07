@@ -12,6 +12,9 @@ DirectoryIndex index.php
     </IfModule>
 </FilesMatch>
 
+# React 源码工程目录不对外提供（只发布 assets/dist 构建产物）
+RedirectMatch 404 ^/ui(/|$)
+
 <FilesMatch "^\.(ht|git|env|private)">
     <IfModule mod_authz_core.c>
         Require all denied
