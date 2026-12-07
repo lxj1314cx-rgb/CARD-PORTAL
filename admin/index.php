@@ -140,6 +140,9 @@ if (!$installed) {
                 <div id="fabric-cards-root"></div>
                 <p class="cards-summary" id="cardsSummary">共 0 张 · 按创建时间倒序</p>
             </div>
+            <!-- 搜索与翻页：Fabric Kit InputGroup + Button（React 岛） -->
+            <div id="fabric-cards-controls"></div>
+
             <div class="card-filter-bar" id="cardFilterBar" role="tablist" aria-label="卡密状态筛选"></div>
             <div class="card-groups" id="cardGroups">
                 <div class="loading-state"><i></i> 正在载入…</div>

@@ -145,7 +145,8 @@ card-portal/
 **管理员侧**
 1. 登录后台 → “待处理”集中查看所有用户提交。
 2. 对指定条目点“详情 / 下发”，在弹出的 Fabric Kit Sheet 里填写 URL、备注，可上传多个文件。文件先全部落盘，再开启数据库事务更新工单与卡密锁定状态；事务失败会删除本次新文件。
-3. “卡密管理”顶部是签发控件（Fabric Kit Popover）：点“生成”展开数量与备注，确认后明文只显示一次；下方提供四类筛选：**未提交**、**已提交**、**已锁定**、**已停用过期**，并支持停用/启用、续期、恢复提交。
+3. “卡密管理”顶部是签发控件（Fabric Kit Popover）：点“生成”展开数量与备注，确认后明文只显示一次。
+4. 签发控件下方是搜索与翻页（Fabric Kit InputGroup + Button）：可按卡密掩码、备注或编号搜索，每页 6 张；再往下是四类筛选：**未提交**、**已提交**、**已锁定**、**已停用过期**，并支持停用/启用、续期、恢复提交。
    - 未激活卡密点“续期”只做启用，不启动倒计时；
    - 已激活卡密点“续期”在原到期时间上**累加 24 小时**（若已过期则从当前时间重新起算 24 小时），但**保留首次激活时间** `activated_at` 不变。
 
@@ -242,6 +243,11 @@ window.addEventListener('fk:delivered', () => loadOverview())
 
 // 卡密签发（#fabric-cards-root → Popover）
 window.addEventListener('fk:cards-created', (e) => showNewCodes(e.detail.codes))
+
+// 卡密搜索与翻页（#fabric-cards-controls → InputGroup + Button）
+window.addEventListener('fk:cards-filter', ...)   // 搜索词
+window.addEventListener('fk:cards-page', ...)     // 跳页
+window.dispatchEvent(new CustomEvent('fk:cards-pageinfo', { detail: { page, pages, total } }))
 ```
 
 - Tailwind 只引入 `theme` + `utilities`，**跳过 preflight**，避免重置 PHP 页面既有样式。

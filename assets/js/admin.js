@@ -95,7 +95,7 @@
   }
 
   /* ---------- 控制台 ---------- */
-  var state = { tickets: [], cards: [], cardFilter: 'all' };
+  var state = { tickets: [], cards: [], cardFilter: 'all', cardQuery: '', cardPage: 1 };
 
   function emptyHTML(title, desc) {
     return '<div class="empty-state"><span class="empty-mark">◇</span><b>' + esc(title) + '</b><p>' + esc(desc) + '</p></div>';
@@ -145,17 +145,46 @@
       '</div></article>';
   }
 
+  var CARD_PAGE_SIZE = 6;
+
+  function cardMatches(card, q) {
+    if (!q) return true;
+    var hay = [card.mask || '', card.note || '', card.id || ''].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+
   function renderCardGroups() {
-    var summary = $('#cardsSummary');
-    if (summary) summary.textContent = '共 ' + state.cards.length + ' 张 · 按创建时间倒序';
+    var filter = state.cardFilter || 'all';
+    var q = (state.cardQuery || '').trim().toLowerCase();
 
     var counts = { unused: 0, submitted: 0, locked: 0, inactive: 0 };
     state.cards.forEach(function (c) {
       if (counts[c.category] !== undefined) counts[c.category]++;
     });
 
+    // 先按分类与关键词过滤，再按分类顺序稳定排列
+    var order = { unused: 0, submitted: 1, locked: 2, inactive: 3 };
+    var filtered = state.cards.filter(function (c) {
+      if (filter !== 'all' && c.category !== filter) return false;
+      return cardMatches(c, q);
+    });
+    filtered.sort(function (a, b) { return (order[a.category] || 0) - (order[b.category] || 0); });
+
+    // 分页
+    var pages = Math.max(1, Math.ceil(filtered.length / CARD_PAGE_SIZE));
+    if (state.cardPage > pages) state.cardPage = pages;
+    if (state.cardPage < 1) state.cardPage = 1;
+    var start = (state.cardPage - 1) * CARD_PAGE_SIZE;
+    var slice = filtered.slice(start, start + CARD_PAGE_SIZE);
+
+    var summary = $('#cardsSummary');
+    if (summary) {
+      summary.textContent = filtered.length === state.cards.length
+        ? '共 ' + state.cards.length + ' 张 · 按创建时间倒序'
+        : '筛选出 ' + filtered.length + ' / ' + state.cards.length + ' 张';
+    }
+
     var bar = $('#cardFilterBar');
-    var filter = state.cardFilter || 'all';
     bar.innerHTML = '<button type="button" class="card-filter' + (filter === 'all' ? ' is-active' : '') +
       '" data-filter="all">全部 <span>' + state.cards.length + '</span></button>' +
       CARD_CATEGORIES.map(function (c) {
@@ -164,21 +193,43 @@
           c.label + ' <span>' + counts[c.key] + '</span></button>';
       }).join('');
 
-    var visible = filter === 'all'
-      ? CARD_CATEGORIES
-      : CARD_CATEGORIES.filter(function (c) { return c.key === filter; });
     var groups = $('#cardGroups');
+    if (!slice.length) {
+      groups.innerHTML = q
+        ? emptyHTML('没有匹配的卡密', '换个关键词，或清空搜索框。')
+        : (filter === 'all'
+          ? emptyHTML('还没有卡密', '用上方「批量签发卡密」生成。')
+          : emptyHTML('该分类下暂无卡密', '切换其他筛选看看。'));
+    } else {
+      // 同一页里按分类切成若干段，每段保留原来的分组表头
+      var runs = [];
+      slice.forEach(function (card) {
+        var last = runs[runs.length - 1];
+        if (last && last.key === card.category) {
+          last.cards.push(card);
+        } else {
+          runs.push({ key: card.category, cards: [card] });
+        }
+      });
 
-    groups.innerHTML = visible.map(function (cat) {
-      var list = state.cards.filter(function (c) { return c.category === cat.key; });
-      var body = list.length
-        ? '<div class="admin-list">' + list.map(cardHTML).join('') + '</div>'
-        : '<div class="empty-state compact"><b>暂无' + esc(cat.label) + '卡密</b></div>';
-      return '<section class="card-group cat-' + cat.key + '">' +
-        '<header class="card-group-head"><h3>' + esc(cat.label) +
-        '<span class="group-count">' + list.length + '</span></h3>' +
-        '<p>' + esc(cat.hint) + '</p></header>' + body + '</section>';
-    }).join('');
+      groups.innerHTML = runs.map(function (run) {
+        var meta = null;
+        CARD_CATEGORIES.forEach(function (c) { if (c.key === run.key) meta = c; });
+        var label = meta ? meta.label : run.key;
+        var hint = meta ? meta.hint : '';
+        var totalInCat = filtered.filter(function (c) { return c.category === run.key; }).length;
+        return '<section class="card-group cat-' + run.key + '">' +
+          '<header class="card-group-head"><h3>' + esc(label) +
+          '<span class="group-count">' + totalInCat + '</span></h3>' +
+          '<p>' + esc(hint) + '</p></header>' +
+          '<div class="admin-list">' + run.cards.map(cardHTML).join('') + '</div></section>';
+      }).join('');
+    }
+
+    // 把分页状态回传给搜索/翻页控件
+    window.dispatchEvent(new CustomEvent('fk:cards-pageinfo', {
+      detail: { page: state.cardPage, pages: pages, total: filtered.length }
+    }));
   }
 
   function render() {
@@ -258,6 +309,7 @@
     var filterBtn = e.target.closest && e.target.closest('.card-filter');
     if (filterBtn) {
       state.cardFilter = filterBtn.getAttribute('data-filter') || 'all';
+      state.cardPage = 1;
       renderCardGroups();
       return;
     }
@@ -308,6 +360,20 @@
     toast('已生成 ' + codes.length + ' 张卡密');
     showNewCodes(codes);
     loadOverview();
+  });
+
+  /* ---------- 搜索与翻页（控件由 Fabric Kit 组件渲染） ---------- */
+  window.addEventListener('fk:cards-filter', function (e) {
+    state.cardQuery = (e.detail && e.detail.query) || '';
+    state.cardPage = 1;
+    renderCardGroups();
+  });
+
+  window.addEventListener('fk:cards-page', function (e) {
+    var next = (e.detail && e.detail.page) || 1;
+    if (next === state.cardPage) return;
+    state.cardPage = next;
+    renderCardGroups();
   });
 
   /* ---------- 下发结果回调（面板由 Fabric Kit Sheet 渲染） ---------- */
