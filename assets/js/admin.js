@@ -146,6 +146,9 @@
   }
 
   function renderCardGroups() {
+    var summary = $('#cardsSummary');
+    if (summary) summary.textContent = '共 ' + state.cards.length + ' 张 · 按创建时间倒序';
+
     var counts = { unused: 0, submitted: 0, locked: 0, inactive: 0 };
     state.cards.forEach(function (c) {
       if (counts[c.category] !== undefined) counts[c.category]++;
@@ -286,32 +289,25 @@
   document.addEventListener('submit', function (e) {
     var form = e.target;
 
-    if (form.id === 'cardForm') {
-      e.preventDefault();
-      var cardBtn = $('#cardBtn');
-      var cardErr = $('#cardErr');
-      cardErr.hidden = true;
-      cardBtn.disabled = true;
-      cardBtn.textContent = '生成中…';
-      api('cards_create', {}, form).then(function (data) {
-        var codes = (data && data.codes) || [];
-        var box = $('#newCodes');
-        box.innerHTML = '<div class="panel-head"><span class="idx">NEW / 新卡密</span><h2>请立即保存，明文仅显示一次</h2></div>' +
-          '<textarea class="code-dump" readonly rows="' + Math.min(codes.length + 1, 12) + '" aria-label="新生成的卡密">' +
-          esc(codes.join('\n')) + '</textarea>';
-        box.hidden = false;
-        form.reset();
-        cardBtn.disabled = false;
-        cardBtn.innerHTML = '生成卡密 <span>↗</span>';
-        loadOverview();
-        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }).catch(function (ex) {
-        cardErr.textContent = ex.message;
-        cardErr.hidden = false;
-        cardBtn.disabled = false;
-        cardBtn.innerHTML = '生成卡密 <span>↗</span>';
-      });
-    }
+  });
+
+  /* ---------- 新卡密展示（由 Fabric Kit Popover 生成后抛回） ---------- */
+  function showNewCodes(codes) {
+    var box = $('#newCodes');
+    if (!box) return;
+    box.innerHTML = '<div class="panel-head"><span class="idx">NEW / 新卡密</span><h2>请立即保存，明文仅显示一次</h2></div>' +
+      '<textarea class="code-dump" readonly rows="' + Math.min(codes.length + 1, 12) + '" aria-label="新生成的卡密">' +
+      esc(codes.join('\n')) + '</textarea>';
+    box.hidden = false;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  window.addEventListener('fk:cards-created', function (e) {
+    var codes = (e.detail && e.detail.codes) || [];
+    if (!codes.length) return;
+    toast('已生成 ' + codes.length + ' 张卡密');
+    showNewCodes(codes);
+    loadOverview();
   });
 
   /* ---------- 下发结果回调（面板由 Fabric Kit Sheet 渲染） ---------- */

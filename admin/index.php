@@ -135,25 +135,10 @@ if (!$installed) {
         </section>
 
         <section class="tab-panel" id="panel-cards" role="tabpanel" hidden>
-            <div class="panel cards-create-panel">
-                <div class="panel-head">
-                    <span class="idx">CARDS / 签发</span>
-                    <h2>生成新卡密</h2>
-                </div>
-                <form id="cardForm" novalidate>
-                    <div class="field-row">
-                        <div>
-                            <label for="cardCount">数量（1–100）</label>
-                            <input id="cardCount" name="count" type="number" min="1" max="100" value="1">
-                        </div>
-                        <div>
-                            <label for="cardNote">备注</label>
-                            <input id="cardNote" name="note" type="text" maxlength="60" placeholder="例如：客户A">
-                        </div>
-                    </div>
-                    <p class="form-error" id="cardErr" role="alert" hidden></p>
-                    <button type="submit" class="primary-btn" id="cardBtn">生成卡密 <span>↗</span></button>
-                </form>
+            <div class="cards-toolbar">
+                <!-- 批量签发：Fabric Kit Popover（React 岛，构建产物见 assets/dist） -->
+                <div id="fabric-cards-root"></div>
+                <p class="cards-summary" id="cardsSummary">共 0 张 · 按创建时间倒序</p>
             </div>
             <div class="card-filter-bar" id="cardFilterBar" role="tablist" aria-label="卡密状态筛选"></div>
             <div class="card-groups" id="cardGroups">

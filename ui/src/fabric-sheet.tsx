@@ -4,6 +4,7 @@ import { Button } from "@/components/fabricui/button"
 import { Badge } from "@/components/fabricui/badge"
 import { Field, FieldHint, FieldLabel, Input } from "@/components/fabricui/input"
 import { Textarea } from "@/components/fabricui/textarea"
+import { postOp } from "@/lib/api"
 
 type Delivery = {
   url?: string
@@ -23,11 +24,6 @@ export type Ticket = {
 }
 
 type OpenDetail = { ticket: Ticket; trigger?: HTMLElement }
-
-function csrfToken(): string {
-  const meta = document.querySelector('meta[name="csrf-token"]')
-  return meta?.getAttribute("content") || ""
-}
 
 /**
  * 工单详情：使用 Fabric Kit 官方 Sheet（布料拉入 + 焦点锁定 + Escape/遮罩关闭）。
@@ -75,28 +71,15 @@ export function TicketSheet() {
     setSaving(true)
     setError("")
 
-    const form = new FormData()
-    form.append("op", "deliver")
-    form.append("csrf_token", csrfToken())
-    form.append("ticket_id", ticket.id)
-    form.append("delivery_url", url.trim())
-    form.append("note", note.trim())
     const picked = fileRef.current?.files
-    if (picked) {
-      for (const file of Array.from(picked)) form.append("files[]", file)
-    }
 
     try {
-      const res = await fetch("action.php", {
-        method: "POST",
-        body: form,
-        credentials: "same-origin",
-        headers: { "X-Requested-With": "fetch" },
+      await postOp("deliver", {
+        ticket_id: ticket.id,
+        delivery_url: url.trim(),
+        note: note.trim(),
+        "files[]": picked ? Array.from(picked) : [],
       })
-      const json = await res.json().catch(() => null)
-      if (!json || !json.ok) {
-        throw new Error((json && json.msg) || "下发失败，请稍后重试")
-      }
       window.dispatchEvent(new CustomEvent("fk:delivered", { detail: ticket }))
       setOpen(false)
     } catch (err) {

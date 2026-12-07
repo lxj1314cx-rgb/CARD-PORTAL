@@ -152,7 +152,7 @@ body.portal-body:has(.admin-video-bg) .auth-intro { padding: 32px; }
 }
 
 /* ---------------- 卡密签发 ---------------- */
-.cards-create-panel { margin-bottom: var(--sp-3); }
+/* 签发控件（Fabric Kit Popover）与摘要文字由 island.css 负责布局 */
 
 /* 分类筛选条 */
 .card-filter-bar {

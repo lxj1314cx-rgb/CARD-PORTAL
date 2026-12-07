@@ -101,3 +101,55 @@
   border-radius: 8px;
   font-size: 12px;
 }
+
+/* ---------- 卡密区工具条（Fabric Kit Popover） ---------- */
+.cards-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.cards-toolbar > #fabric-cards-root { flex: 0 0 auto; }
+.cards-summary {
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  color: var(--fabric-text-dim);
+  white-space: nowrap;
+}
+
+/* Popover 面板内的表单 */
+.cards-pop__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cards-pop__submit { width: 100%; }
+.cards-pop__error {
+  margin: 0;
+  padding: 8px 10px;
+  background: rgb(var(--fabric-danger-rgb) / 0.12);
+  color: var(--fabric-danger);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .cards-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .cards-summary { margin: 0; }
+  .cards-toolbar .pop { width: 100%; }
+}
+
+/* Popover 条内两行文字（名称 + 说明）上下排 */
+.cards-pop .file__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+}
+.cards-pop .file__name,
+.cards-pop .file__meta { display: block; }
+
+/* 弹出层浮起：暗色背景下需要一点阴影才分得清层级 */
+.cards-pop .pop__body {
+  box-shadow: 0 20px 44px rgb(0 0 0 / 0.5), inset 0 0 0 1px var(--fabric-hairline);
+}

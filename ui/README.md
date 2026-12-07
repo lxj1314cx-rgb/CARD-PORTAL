@@ -7,9 +7,11 @@
 
 ```
 src/
-├── components/fabricui/   registry 安装的组件（sheet / button / input / textarea / badge）
+├── components/fabricui/   registry 安装的组件（sheet / popover / button / input / textarea / badge）
 ├── lib/fabricui/          组件自带的无框架引擎（cloth-drop / dither / mount 等）
+├── lib/api.ts             接口封装（CSRF + FormData + JSON 错误）
 ├── fabric-sheet.tsx       工单详情面板（业务封装）
+├── card-create.tsx        卡密批量签发 Popover（业务封装）
 ├── island.css             挂载容器与业务区块样式
 ├── index.css              Tailwind + Fabric Kit 主题变量
 └── main.tsx               挂载入口
@@ -37,8 +39,9 @@ npx shadcn@latest add https://fabrickit.org/r/<组件名>.json
 ## 与 PHP 的边界
 
 - PHP 负责渲染页面与接口（`action.php` 等），不关心 React。
-- `assets/js/admin.js` 通过自定义事件把数据交给组件：
-  - `fk:open-ticket` → 打开详情面板
-  - 组件下发成功后回抛 `fk:delivered` → 列表刷新
-- 组件只操作 `#fabric-ui-root` 内部，不接管整页。
+- 页面有两个挂载点：`#fabric-ui-root`（Sheet）与 `#fabric-cards-root`（Popover），缺哪个就跳过。
+- `assets/js/admin.js` 通过自定义事件与组件通信：
+  - `fk:open-ticket` → 打开详情面板；组件回抛 `fk:delivered` → 列表刷新
+  - 组件生成卡密后回抛 `fk:cards-created` → 页面展示明文并刷新
+- 组件只操作自己的挂载点内部，不接管整页。
 - Tailwind 仅引入 `theme` + `utilities`，跳过 preflight，避免影响 PHP 页面既有样式。

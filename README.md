@@ -144,8 +144,8 @@ card-portal/
 
 **管理员侧**
 1. 登录后台 → “待处理”集中查看所有用户提交。
-2. 对指定条目点“下发内容”，填写 URL、备注，可上传多个文件。文件先全部落盘，再开启数据库事务更新工单与卡密锁定状态；事务失败会删除本次新文件。
-3. “卡密管理”提供四类筛选：**未提交**、**已提交**、**已锁定**、**已停用过期**，支持生成新卡密、停用/启用、续期、恢复提交。
+2. 对指定条目点“详情 / 下发”，在弹出的 Fabric Kit Sheet 里填写 URL、备注，可上传多个文件。文件先全部落盘，再开启数据库事务更新工单与卡密锁定状态；事务失败会删除本次新文件。
+3. “卡密管理”顶部是签发控件（Fabric Kit Popover）：点“生成”展开数量与备注，确认后明文只显示一次；下方提供四类筛选：**未提交**、**已提交**、**已锁定**、**已停用过期**，并支持停用/启用、续期、恢复提交。
    - 未激活卡密点“续期”只做启用，不启动倒计时；
    - 已激活卡密点“续期”在原到期时间上**累加 24 小时**（若已过期则从当前时间重新起算 24 小时），但**保留首次激活时间** `activated_at` 不变。
 
@@ -230,15 +230,18 @@ npm install                      # 首次
 npm run build                    # 产出 ../assets/dist/app.js + app.css
 ```
 
-- 已安装：`theme`、`sheet`、`button`、`input`、`textarea`、`badge`（含各自依赖的 `cloth-drop` / `dither` / `mount` 等引擎）。
+- 已安装：`theme`、`sheet`、`popover`、`button`、`input`、`textarea`、`badge`（含各自依赖的 `cloth-drop` / `dither` / `mount` 等引擎）。
 - 新增组件：`npx shadcn@latest add https://fabrickit.org/r/<组件名>.json`，然后在 `src/` 里引用并重新构建。
 - 构建产物已入库，**线上部署不需要 Node**；只有改 `ui/` 下的组件或面板代码时才需要重新 `npm run build`。
-- 页面通过 `#fabric-ui-root` 挂载，`admin.js` 只负责投递数据：
+- 页面通过两个挂载点接入，`admin.js` 只负责投递数据：
 
 ```js
+// 工单详情（#fabric-ui-root → Sheet）
 window.dispatchEvent(new CustomEvent('fk:open-ticket', { detail: { ticket, trigger } }))
-// 下发成功后组件回抛
 window.addEventListener('fk:delivered', () => loadOverview())
+
+// 卡密签发（#fabric-cards-root → Popover）
+window.addEventListener('fk:cards-created', (e) => showNewCodes(e.detail.codes))
 ```
 
 - Tailwind 只引入 `theme` + `utilities`，**跳过 preflight**，避免重置 PHP 页面既有样式。
